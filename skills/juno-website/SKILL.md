@@ -5,9 +5,23 @@ description: "Understand and safely modify Justin Huang's portfolio site (the ju
 
 # Juno website
 
-Justin Huang's personal portfolio: React 19 + Vite + Tailwind v4, deployed on
-Vercel. The app lives in `my-app/` inside the repo root. Read this file first,
-then only the reference that matches the task.
+Justin Huang's personal portfolio: React 19 + Vite + Tailwind v4. The app lives
+in `my-app/` inside the repo root. Read this file first, then only the reference
+that matches the task.
+
+## Freshness
+
+This skill describes the source as of late October 2026. The site may have
+changed since. Before trusting a detail here, check what has moved:
+
+```
+git log -1 --format='%h %ad %s' --date=short -- my-app/src
+```
+
+If that commit is newer than this skill's last edit, re-read `App.jsx`,
+`index.css`, and the data files before relying on the specifics (the deck and
+nav in particular). A deployed build can also lag the repo: verify against the
+source, not the live site.
 
 ## Orientation
 
@@ -30,6 +44,10 @@ then only the reference that matches the task.
 - [references/toolchain.md](references/toolchain.md) — build commands, Node
   architecture trap, Vercel root-directory rule, headless verification limits.
   Read before building, deploying, or testing.
+- [references/decisions.md](references/decisions.md) — the design references
+  this site was built from and the choices already made by the author. Read
+  before changing how anything looks or moves, so settled decisions are not
+  undone by accident.
 
 ## Invariants
 

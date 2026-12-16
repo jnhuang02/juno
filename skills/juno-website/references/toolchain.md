@@ -37,6 +37,21 @@ The nvm default alias is 20.19.4, so a normal login shell usually works.
 
 ## Deploy
 
+Two targets exist. Check which one the author means before deploying.
+
+### GitHub Pages (the public site)
+
+The README points at <https://jnhuang02.github.io/juno/>. That site is built
+from the separate `gh-pages` branch (`npm run deploy` → `gh-pages -d dist`).
+
+The branch can lag far behind `main`: as of December 2026 the last `gh-pages`
+commit was from May 2026 and did not contain the scene deck or the newest
+article. **The deployed site is not the source of truth.** Verify against the
+repo, and if the author asks about "the live site" being out of date, this is
+why: rebuilding and re-running `npm run deploy` from `my-app/` refreshes it.
+
+### Vercel
+
 Vercel project Root Directory is `my-app`. Run deploy from the repo root:
 
 ```
@@ -45,11 +60,16 @@ vercel --prod
 ```
 
 Running it from inside `my-app/` makes Vercel look for `my-app/my-app` and
-fails. The project is linked at the repo root in `.vercel/project.json`.
+fails. The project is linked at the repo root in `.vercel/project.json`
+(project `juno`).
 
-GitHub Pages is also configured (`npm run deploy` → `gh-pages -d dist`), but the
-site is served by Vercel in practice. Routing uses `HashRouter`, so deep links
-work on any static host.
+As of December 2026 the Vercel CLI on this machine has no auth token (`vercel
+ls` fails with "The request is missing an authentication token"), so run
+`vercel login` before deploying. A deployment URL used earlier
+(`juno-bqdzn9e07-jnhuang.vercel.app`) now returns 404; do not assume it is the
+live address.
+
+Routing uses `HashRouter`, so deep links work on any static host.
 
 ## Verification
 
