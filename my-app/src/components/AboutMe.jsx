@@ -23,7 +23,7 @@ const timeline = [
     year: "2024 - Present",
     title: "MS Applied Statistics & Data Science",
     org: "UCLA",
-    detail: "Focus on AI/ML · thesis on large language models",
+    detail: "Focus on AI/ML · thesis on predicting AI inference performance",
     route: "/education/ucla",
   },
   {
@@ -115,8 +115,9 @@ const AboutMe = () => {
 
               <div className="body-text" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                 <p style={{ margin: 0 }}>
-                  I'm pursuing a Master's in Applied Statistics and Data Science, and I'm
-                  currently working on my thesis on large language models. Before that I
+                  I'm finishing a Master's in Applied Statistics and Data Science, and I just
+                  completed my thesis on predicting AI inference performance from MLPerf
+                  benchmark results. Before that I
                   studied Computer Science at UCSD, with minors in data science and
                   business-economics.
                 </p>

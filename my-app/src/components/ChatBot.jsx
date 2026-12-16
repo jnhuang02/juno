@@ -20,9 +20,10 @@ University of California | Sep 2024 – Jun 2026 (Expected)
 M.S. in Applied Statistics and Data Science, GPA: 3.96/4.00 | Los Angeles
 Relevant Coursework: Data Management, Advanced Regression and Predictive Modeling, Machine Learning and Artificial Intelligence, Large Language Models in Text Mining, Deep Learning
 
-Graduate Research Engineer – LLM Evaluation
-- Evaluated GPT-4, Gemini Pro, Claude, and Grok across 5 knowledge domains using a benchmark dataset of 2K+ prompts, implementing 7 statistical evaluation metrics to assess model reliability and performance variability.
-- Conducted high-dimensional performance analysis to compare LLM reasoning, accuracy, and robustness across domain-specific tasks.
+M.S. Thesis (completed December 2026) – "Predicting Inference Performance for Unseen Systems: A Comparison of Graph and Tabular Models". Advisor: Prof. Yingnian Wu; committee chair: Prof. Frederic Schoenberg.
+- Built a dataset of 476 MLPerf Inference v6.1 Closed-division Datacenter and Edge results from 105 systems, adding accelerator memory capacity and type from the system descriptions.
+- Compared tabular models and an MLP with heterogeneous GraphSAGE, GCN, and GAT models, always holding out complete systems (repeated grouped cross-validation and leave-one-system-out).
+- Random forest was most accurate (median absolute log error 0.144 leave-one-system-out, a typical miss of about 15–17%). The best GNN was worse than the MLP beyond a 0.05 margin; real graph edges were no better than randomly rewired ones, but the two validation designs disagreed, so no formal edge claim is made.
 
 University of California, San Diego | Oct 2020 – Mar 2024
 B.S. in Math – Computer Science, Minor in Data Science, Minor in Business – Economics, GPA: 3.50/4.00 | La Jolla, CA

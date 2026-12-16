@@ -38,12 +38,18 @@ const COURSE_GROUPS = [
   },
 ];
 
+const THESIS_FINDINGS = [
+  { value: "0.144", label: "Random forest error", detail: "Median absolute log error, leave-one-system-out (0.156 under cross-validation), vs 0.581 for the group median" },
+  { value: "+0.125", label: "Best GNN vs MLP", detail: "Worse by 0.125 (95% CI 0.064–0.202) leave-one-system-out and 0.151 under cross-validation, beyond the 0.05 margin" },
+  { value: "25 of 36", label: "Unseen accelerator families", detail: "Model–family combinations that beat the group median when a whole accelerator family was held out" },
+];
+
 const ACTIVITIES = [
   {
     title: "Graduate Researcher",
     org: "UCLA Statistics Department",
-    desc: "Thesis research on evaluating and aligning large language models across coding, reasoning, hallucination, and problem-solving domains. Advisor: Professor Yingnian Wu.",
-    tags: ["LLMs", "Research", "NLP"],
+    desc: "Thesis research on predicting AI inference performance for unseen systems from MLPerf results, comparing graph neural networks with tabular models. Advisor: Professor Yingnian Wu.",
+    tags: ["MLPerf", "GNNs", "Research"],
   },
   {
     title: "DEI Graduate Student Representative",
@@ -245,23 +251,51 @@ export default function UCLAPage() {
               }}
             >
               <span className="tag" style={{ borderColor: `color-mix(in srgb, ${UCLA_GOLD} 55%, transparent)`, color: "var(--text-primary)" }}>
-                M.S. Thesis
+                M.S. Thesis · December 2026
               </span>
-              <h3 className="display-md" style={{ margin: "18px 0 14px" }}>
-                Evaluating Large Language Models
+              <h3 className="display-md" style={{ margin: "18px 0 8px" }}>
+                Predicting Inference Performance for Unseen Systems
               </h3>
+              <p className="lead" style={{ margin: "0 0 18px" }}>A Comparison of Graph and Tabular Models</p>
               <p className="body-text" style={{ margin: 0, maxWidth: 720 }}>
-                Looking at the reliability and calibration of large language models.
-                Benchmarked GPT-4, Gemini Pro, Claude, and Grok across five knowledge
-                domains using 2K+ prompts and seven statistical metrics, analyzing model
-                reliability, reasoning, and hallucination rates across coding,
-                problem-solving, and consistency tasks.
+                Can published benchmark results predict how a computer system will run AI
+                inference before anyone benchmarks it, and does treating that metadata as a
+                graph help? I built a dataset of 476 MLPerf Inference v6.1 Closed-division
+                Datacenter and Edge results from 105 systems, added accelerator memory capacity
+                and type from the system descriptions, and compared tabular models and an MLP
+                with heterogeneous GraphSAGE, GCN, and GAT models. Every evaluation holds out
+                complete systems, using repeated grouped cross-validation and
+                leave-one-system-out validation.
+              </p>
+              <div className="metric-grid" style={{ marginTop: 28 }}>
+                {THESIS_FINDINGS.map((f) => (
+                  <div key={f.label}>
+                    <p style={{ margin: 0, fontSize: "clamp(1.4rem, 2.4vw, 1.85rem)", fontWeight: 500, letterSpacing: "-0.035em", color: "var(--text-primary)" }}>
+                      {f.value}
+                    </p>
+                    <p className="label" style={{ margin: "8px 0 0" }}>{f.label}</p>
+                    <p style={{ margin: "10px 0 0", fontSize: "0.875rem", lineHeight: 1.6, color: "var(--text-secondary)" }}>{f.detail}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="body-text" style={{ margin: "24px 0 0", maxWidth: 720 }}>
+                Random forest was the most accurate model, with a typical miss of about 15–17%.
+                The graph did not help: real edges were no better than randomly rewired ones,
+                although the two validation designs disagreed, so I make no formal claim about
+                the edges. For this metadata, tabular features matter more than graph structure.
+              </p>
+              <p className="meta" style={{ margin: "20px 0 0" }}>
+                Department of Statistics · Committee: Frederic Schoenberg (chair), Nicolas Christou, Yingnian Wu (advisor)
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 24 }}>
-                {["LLMs", "NLP", "Alignment", "Evaluation", "Python", "HuggingFace", "RAG"].map((t) => (
+                {["MLPerf", "Performance Prediction", "GNNs", "PyTorch Geometric", "Random Forest", "Python"].map((t) => (
                   <span key={t} className="tag">{t}</span>
                 ))}
               </div>
+              <a href="https://github.com/jnhuang02/ai_benchmark" target="_blank" rel="noopener noreferrer"
+                className="btn btn-outline btn-mono" style={{ marginTop: 28 }}>
+                Code on GitHub
+              </a>
             </div>
           </section>
         </FadeIn>
