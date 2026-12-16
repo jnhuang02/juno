@@ -15,9 +15,9 @@ const projects = [
     tags: ["Machine Learning", "GNN", "PySpark"],
     role: "Solo Developer",
     timeline: "2026",
-    stack: ["Python", "PySpark", "PyTorch Geometric", "ONNX Runtime", "AWS Lambda", "AWS SAM"],
+    stack: ["Python", "PySpark", "AWS EMR Serverless", "Amazon S3", "PyTorch Geometric", "ONNX Runtime", "AWS Lambda", "AWS SAM"],
     overview:
-      "Two questions about every MLB pitch: what will the pitcher throw next, and what did he just throw? Built on 4.26M regular-season Statcast pitches (2021–2026), with a PySpark ETL, PyTorch Geometric models, strict time-based evaluation, and an ONNX model packaged for AWS Lambda.",
+      "Two questions about every MLB pitch: what will the pitcher throw next, and what did he just throw? Built on 4.26M regular-season Statcast pitches (2021–2026), with a PySpark ETL on AWS EMR Serverless, PyTorch Geometric models, strict time-based evaluation, and an ONNX model packaged for AWS Lambda.",
     metrics: [
       { label: "Next-pitch accuracy (2026)", value: "45.2%" },
       { label: "Pitch classification (2026)", value: "94.3%" },
@@ -27,6 +27,11 @@ const projects = [
       {
         type: "p",
         text: "Predicting a pitch before it is thrown and labeling it after it is thrown sound like the same problem, but they use completely different information. Prediction sees only the game state and what the pitcher has thrown so far. Classification sees the ball itself: velocity, spin, and break. I built both on six seasons of Statcast to test one idea: do graph neural networks actually add value in baseball modeling?",
+      },
+      { type: "h2", text: "Data pipeline on AWS EMR" },
+      {
+        type: "p",
+        text: "Both feature pipelines are PySpark jobs that run on AWS EMR Serverless: six season CSVs (2.6 GB) go into S3, and two Spark jobs build the prediction table (4.26M rows, 2 minutes) and the classification table (4.25M rows, under 5 minutes) for about $0.10 in total. I compared the EMR output with a local Spark run row by row, and every value matched. The EMR application is capped at 16 vCPUs, shuts itself down when idle, and its job role can only touch its own bucket.",
       },
       { type: "h2", text: "Next-pitch prediction" },
       {
