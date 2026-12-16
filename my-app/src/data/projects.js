@@ -15,9 +15,9 @@ const projects = [
     tags: ["Machine Learning", "GNN", "PySpark"],
     role: "Solo Developer",
     timeline: "2026",
-    stack: ["Python", "PySpark", "AWS EMR Serverless", "Amazon S3", "PyTorch Geometric", "ONNX Runtime", "AWS Lambda", "AWS SAM"],
+    stack: ["Python", "PySpark", "AWS EMR Serverless", "Amazon S3", "PyTorch Geometric", "ONNX Runtime", "AWS Lambda", "API Gateway", "AWS SAM"],
     overview:
-      "Two questions about every MLB pitch: what will the pitcher throw next, and what did he just throw? Built on 4.26M regular-season Statcast pitches (2021–2026), with a PySpark ETL on AWS EMR Serverless, PyTorch Geometric models, strict time-based evaluation, and an ONNX model packaged for AWS Lambda.",
+      "Two questions about every MLB pitch: what will the pitcher throw next, and what did he just throw? Built on 4.26M regular-season Statcast pitches (2021–2026), with a PySpark ETL on AWS EMR Serverless, PyTorch Geometric models, strict time-based evaluation, and an ONNX model served live from AWS Lambda.",
     metrics: [
       { label: "Next-pitch accuracy (2026)", value: "45.2%" },
       { label: "Pitch classification (2026)", value: "94.3%" },
@@ -50,6 +50,12 @@ const projects = [
         type: "blockquote",
         text: "Removing the graph costs 0.2 points, which is within noise. The sequence Transformer, not the graph, drives the gain.",
       },
+      { type: "h2", text: "Try the model" },
+      {
+        type: "p",
+        text: "This calls the deployed model on AWS Lambda. Pick a pitcher and a batter, set the game situation, then log pitches one at a time to walk through an at-bat and watch the prediction change. The tick on each bar marks how often that pitcher threw the pitch across 2026, so you can see when the count or the sequence pushes the model away from his usual mix.",
+      },
+      { type: "demo", name: "pitch" },
       { type: "h2", text: "Pitch classification, building on MLB Technology" },
       {
         type: "p",
@@ -76,7 +82,7 @@ const projects = [
       { type: "h2", text: "Serving" },
       {
         type: "p",
-        text: "Graph message passing runs once and the embeddings are frozen into a 1.2 MB ONNX file, served from an AWS Lambda container with only numpy and onnxruntime. The warm handler answers in 0.40 ms at P95 locally. The SAM template adds API throttling, a concurrency cap, and a $2 AWS Budgets alert.",
+        text: "Graph message passing runs once and the embeddings are frozen into a 1.2 MB ONNX file, served from an AWS Lambda container behind API Gateway with only numpy and onnxruntime. Measured from California, requests take 125 ms at P95 end to end, of which the model itself is under 5 ms; a cold start adds about 3 seconds. To keep the bill under $5 a month, the API is throttled to about one request a second, and an AWS budget emails me at $2 and shuts the API off automatically at $4.",
       },
       {
         type: "link",

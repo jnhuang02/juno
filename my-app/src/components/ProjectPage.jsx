@@ -1,8 +1,11 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import projects from "../data/projects";
 import NavBar from "./navbar";
 import Magnet from "./reactbits/Magnet";
+
+/* Interactive blocks, loaded only on the project that uses them */
+const DEMOS = { pitch: lazy(() => import("./PitchDemo")) };
 
 /* ── Full-width image with a caption set beneath it ───────────────── */
 const ImageBlock = ({ src, alt, caption }) => (
@@ -100,6 +103,15 @@ const Block = ({ block }) => {
           {block.value}
         </p>
       </div>
+    );
+  }
+
+  if (block.type === "demo" && DEMOS[block.name]) {
+    const Demo = DEMOS[block.name];
+    return (
+      <Suspense fallback={<div className="card" style={{ minHeight: 320 }} />}>
+        <Demo />
+      </Suspense>
     );
   }
 
