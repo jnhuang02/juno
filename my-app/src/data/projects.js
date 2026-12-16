@@ -1,7 +1,85 @@
+import pitchBanner from "../imgs/pitch_banner.png";
+import pitchMovement from "../imgs/pitch_movement.png";
+
 // Project case studies. Mirrors the shape of articles.js so the detail page
 // can render rich, structured content blocks (p / h2 / image / blockquote / link / metric).
 
 const projects = [
+  {
+    slug: "mlb-pitch-gnn",
+    title: "Reading the Pitch",
+    tagline: "Graph neural networks for next-pitch prediction and MLB-style pitch classification on six seasons of Statcast.",
+    image: pitchBanner,
+    link: "https://github.com/jnhuang02/pitching_gnn_project",
+    repo: "https://github.com/jnhuang02/pitching_gnn_project",
+    tags: ["Machine Learning", "GNN", "PySpark"],
+    role: "Solo Developer",
+    timeline: "2026",
+    stack: ["Python", "PySpark", "PyTorch Geometric", "ONNX Runtime", "AWS Lambda", "AWS SAM"],
+    overview:
+      "Two questions about every MLB pitch: what will the pitcher throw next, and what did he just throw? Built on 4.26M regular-season Statcast pitches (2021–2026), with a PySpark ETL, PyTorch Geometric models, strict time-based evaluation, and an ONNX model packaged for AWS Lambda.",
+    metrics: [
+      { label: "Next-pitch accuracy (2026)", value: "45.2%" },
+      { label: "Pitch classification (2026)", value: "94.3%" },
+      { label: "Statcast pitches", value: "4.26M" },
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Predicting a pitch before it is thrown and labeling it after it is thrown sound like the same problem, but they use completely different information. Prediction sees only the game state and what the pitcher has thrown so far. Classification sees the ball itself: velocity, spin, and break. I built both on six seasons of Statcast to test one idea: do graph neural networks actually add value in baseball modeling?",
+      },
+      { type: "h2", text: "Next-pitch prediction" },
+      {
+        type: "p",
+        text: "The model combines three encoders: a heterogeneous pitcher–batter matchup graph from the previous season (TransformerConv), a Transformer over the pitcher's last eight pitches in the game, and the game situation plus his season-to-date pitch mix. Training is on 2025, validation on the first half of 2026, and the test set is the second half of 2026.",
+      },
+      {
+        type: "p",
+        text: "Most of the work went into making the number honest. An early version used measurements of the pitch being predicted, which inflates accuracy and is useless in a real game; tests now block that. Building the graph from the training rows leaked labels, so the graph comes from the prior season only. Season-to-date pitch mixes were the biggest single gain.",
+      },
+      {
+        type: "p",
+        text: "On 337,000 test pitches from the second half of 2026, the GNN-Transformer gets 45.2% right across seven pitch types, against 44.2% for gradient boosting on the same features and 31.2% for always guessing a four-seamer. The right pitch is in its top two guesses 72.8% of the time.",
+      },
+      {
+        type: "blockquote",
+        text: "Removing the graph costs 0.2 points, which is within noise. The sequence Transformer, not the graph, drives the gain.",
+      },
+      { type: "h2", text: "Pitch classification, building on MLB Technology" },
+      {
+        type: "p",
+        text: [
+          "The second half reproduces the approach MLB described in ",
+          { text: "MLB Pitch Classification", href: "https://technology.mlblogs.com/mlb-pitch-classification-64a1e32ee079" },
+          " (Schwartz & Sharpe, 2020): lefties mirrored to right-handed, each pitch scaled against the same pitcher's previous 300, and PitchNet, a shared network with a learned embedding per pitcher and a generic fallback for debuts. On top of that I automated MLB's hand-picked similar-pitcher initialization with nearest neighbours over label-free arsenal fingerprints, and built a GraphSAGE model over a pitcher-similarity graph.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The reproduction works: PitchNet agrees with Statcast's labels on 94.3% of 2026 test pitches, and pitcher embeddings add 3.9 points on known pitchers over an identity-free league model, matching what MLB reported.",
+      },
+      {
+        type: "image",
+        src: pitchMovement,
+        alt: "Scatter plot of Jacob Misiorowski's 2025 pitches by horizontal and vertical break, with his 94 mph slider clustered where most pitchers' cutters sit.",
+        caption: "Misiorowski's slider averages 94.2 mph with little sideways break. With no history for him, PitchNet labels 260–290 of them as cutters.",
+      },
+      {
+        type: "p",
+        text: "Debuting pitchers are the hard case. The graph model is best on known pitchers but trails PitchNet on debuts overall (88.5% vs 90.6%), because similar-looking arsenals don't share pitch names. On 2025 rookies Jacob Misiorowski and Trey Yesavage, it beat PitchNet in two of three training seeds: a real signal, but not yet a reliable one.",
+      },
+      { type: "h2", text: "Serving" },
+      {
+        type: "p",
+        text: "Graph message passing runs once and the embeddings are frozen into a 1.2 MB ONNX file, served from an AWS Lambda container with only numpy and onnxruntime. The warm handler answers in 0.40 ms at P95 locally. The SAM template adds API throttling, a concurrency cap, and a $2 AWS Budgets alert.",
+      },
+      {
+        type: "link",
+        href: "https://github.com/jnhuang02/pitching_gnn_project",
+        text: "View the code and results on GitHub",
+      },
+    ],
+  },
   {
     slug: "superhero-dashboard",
     title: "Superhero Dashboard",
