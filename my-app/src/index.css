@@ -361,6 +361,25 @@ h1, h2, h3, h4, h5 {
   background: var(--accent-alt-soft);
 }
 
+/* Hover: lift slightly and pick up the accent, matching .card-hover */
+.tag {
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.tag:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+}
+.tag-accent:hover {
+  background: color-mix(in srgb, var(--accent-alt) 26%, transparent);
+  border-color: var(--accent-alt);
+  color: var(--accent-alt);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tag:hover { transform: none; }
+}
+
 /* ============================================================
    Links
    ============================================================ */
@@ -890,6 +909,11 @@ html.snap-on body::-webkit-scrollbar {
   border-color: color-mix(in srgb, var(--bg-primary) 35%, transparent);
   color: var(--bg-primary);
   background: transparent;
+}
+
+.hover-invert:hover .tag:hover {
+  border-color: var(--bg-primary);
+  background: color-mix(in srgb, var(--bg-primary) 12%, transparent);
 }
 
 .hover-invert:hover .link-arrow {
