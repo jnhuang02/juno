@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/navbar';
 import Home from './components/Home';
@@ -13,6 +13,7 @@ import ArticlePage from './components/ArticlePage';
 import ProjectPage from './components/ProjectPage';
 import UCLAPage from './components/UCLAPage';
 import UCSDPage from './components/UCSDPage';
+import { SceneActiveContext } from "./components/SceneContext";
 
 /** The home page reads as a deck of scenes rather than a scrolling page. */
 const SECTIONS = [
@@ -23,11 +24,22 @@ const SECTIONS = [
   { id: "contact", Panel: ContactMe },
 ];
 
+/* One scene's content. The panel element is memoized, so a scene change only
+   re-renders the components that read SceneActiveContext (reveals, the hero
+   grid, the games) in the two scenes that swap, not all five sections. */
+const SceneContent = memo(function SceneContent({ active, children }) {
+  return <SceneActiveContext.Provider value={active}>{children}</SceneActiveContext.Provider>;
+});
+
 function Portfolio() {
   const [activeIndex, setActiveIndex] = useState(0);
   // Set while a section jump is in flight, so the slots scrolling past on the
   // way do not each activate their scene.
   const jumping = useRef(false);
+  // Neither depends on the active scene; keep them out of scene-change renders.
+  const widgets = useMemo(() => (<><ChatBot /><CursorTrail /></>), []);
+  // Created once, so SceneContent's memo holds across scene changes.
+  const panels = useMemo(() => SECTIONS.map(({ id, Panel }) => <Panel key={id} />), []);
 
   const goToSection = useCallback((id) => {
     const index = SECTIONS.findIndex((section) => section.id === id);
@@ -95,8 +107,7 @@ function Portfolio() {
       style={{ background: "var(--bg-primary)", transition: "background 0.25s ease" }}
     >
       <Navbar activeSection={SECTIONS[activeIndex].id} onNavigate={goToSection} />
-      <ChatBot />
-      <CursorTrail />
+      {widgets}
 
       {/* Scroll length only. Nothing here is ever painted. */}
       <div className="deck" aria-hidden="true">
@@ -108,7 +119,7 @@ function Portfolio() {
       {/* The scenes. Stacked and fixed, so a change swaps content in place
           rather than moving the page. */}
       <div className="deck__view">
-        {SECTIONS.map(({ id, Panel }, i) => {
+        {SECTIONS.map(({ id }, i) => {
           // Where a scene rests depends on which side of the current one it
           // sits, which is what makes the zoom directional: coming down from
           // a smaller scale reads as a push in, coming back up from a larger
@@ -124,7 +135,7 @@ function Portfolio() {
               inert={i !== activeIndex}
             >
               <div className="stage__panel">
-                <Panel />
+                <SceneContent active={i === activeIndex}>{panels[i]}</SceneContent>
               </div>
             </section>
           );

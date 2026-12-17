@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from "react";
+import { useSceneActive } from "./SceneContext";
 
 /**
  * Reveals content as it enters view.
@@ -20,7 +21,15 @@ const FadeIn = ({
   direction = "up",
 }) => {
   const ref = useRef(null);
+  const [inView, setInView] = useState(false);
   const [visible, setVisible] = useState(false);
+  // On the home deck every scene is stacked in the viewport, so "in view" is
+  // true for hidden scenes too. Reveal only once this scene is the one shown,
+  // so the stagger plays on arrival instead of unseen at page load.
+  const sceneActive = useSceneActive();
+  useEffect(() => {
+    if (inView && sceneActive) setVisible(true);
+  }, [inView, sceneActive]);
 
   useEffect(() => {
     const el = ref.current;
@@ -28,7 +37,7 @@ const FadeIn = ({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
+          setInView(true);
           observer.unobserve(el);
         }
       },
@@ -54,7 +63,6 @@ const FadeIn = ({
         opacity: visible ? 1 : 0,
         transform: visible ? "none" : `${from} scale(0.975)`,
         transition: `opacity 0.32s ease ${delay}ms, transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-        willChange: visible ? "auto" : "transform, opacity",
       }}
     >
       {children}

@@ -3,10 +3,10 @@
  * Adapted from React Bits — https://reactbits.dev/text-animations/count-up
  * (MIT + Commons Clause, DavidHDev/react-bits)
  *
- * Site adaptation: jumps straight to the final value when the visitor
- * prefers reduced motion.
+ * Site adaptations: jumps straight to the final value when the visitor
+ * prefers reduced motion; the number formatter is created once, not per frame.
  */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useInView, useMotionValue, useSpring, useReducedMotion } from "motion/react";
 
 export default function CountUp({
@@ -42,18 +42,23 @@ export default function CountUp({
 
   const maxDecimals = Math.max(getDecimalPlaces(from), getDecimalPlaces(to));
 
+  // One formatter per decimals/separator setting. Building an Intl.NumberFormat
+  // on every spring frame was the costliest part of arriving at About.
+  const formatter = useMemo(() => {
+    const hasDecimals = maxDecimals > 0;
+    return new Intl.NumberFormat("en-US", {
+      useGrouping: !!separator,
+      minimumFractionDigits: hasDecimals ? maxDecimals : 0,
+      maximumFractionDigits: hasDecimals ? maxDecimals : 0,
+    });
+  }, [maxDecimals, separator]);
+
   const formatValue = useCallback(
     (latest) => {
-      const hasDecimals = maxDecimals > 0;
-      const options = {
-        useGrouping: !!separator,
-        minimumFractionDigits: hasDecimals ? maxDecimals : 0,
-        maximumFractionDigits: hasDecimals ? maxDecimals : 0,
-      };
-      const formattedNumber = Intl.NumberFormat("en-US", options).format(latest);
+      const formattedNumber = formatter.format(latest);
       return separator ? formattedNumber.replace(/,/g, separator) : formattedNumber;
     },
-    [maxDecimals, separator]
+    [formatter, separator]
   );
 
   useEffect(() => {

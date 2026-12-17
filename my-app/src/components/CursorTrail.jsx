@@ -84,6 +84,7 @@ const CursorTrail = ({
     const onPointerMove = (e) => {
       target.x = e.clientX;
       target.y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(tick); // wake after resting
       if (!hasStarted) {
         hasStarted = true;
         points.forEach((p) => {
@@ -105,9 +106,11 @@ const CursorTrail = ({
       points[0].x = target.x;
       points[0].y = target.y;
 
+      let spread = 0;
       for (let i = 1; i < points.length; i++) {
         points[i].x += (points[i - 1].x - points[i].x) * ease;
         points[i].y += (points[i - 1].y - points[i].y) * ease;
+        spread = Math.max(spread, Math.abs(points[i].x - points[0].x), Math.abs(points[i].y - points[0].y));
       }
 
       // Offset each point along the local normal to build the ribbon outline.
@@ -151,7 +154,9 @@ const CursorTrail = ({
         grad.setAttribute("y2", points[points.length - 1].y);
       }
 
-      raf = requestAnimationFrame(tick);
+      // Once the whole ribbon has collapsed onto the pointer there is nothing
+      // left to draw; rest until the pointer moves again.
+      raf = spread < 0.25 ? 0 : requestAnimationFrame(tick);
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });

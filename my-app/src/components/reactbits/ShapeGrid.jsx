@@ -6,6 +6,9 @@
  * Site adaptations:
  *  - `animated` prop: pass false (used for prefers-reduced-motion) to draw the
  *    grid once and skip the animation loop entirely.
+ *  - Pauses while its home-deck scene is hidden (useSceneActive). Hidden
+ *    scenes are fixed in the viewport, so the upstream IntersectionObserver
+ *    alone never saw them as off-screen.
  *  - Everything else matches upstream so the file stays easy to diff.
  *
  * The upstream canvas already pauses itself when scrolled out of view or when
@@ -13,6 +16,7 @@
  */
 import { useRef, useEffect } from "react";
 import "./ShapeGrid.css";
+import { useSceneActive } from "../SceneContext";
 
 const ShapeGrid = ({
   direction = "right",
@@ -33,6 +37,9 @@ const ShapeGrid = ({
   const hoveredSquare = useRef(null);
   const trailCells = useRef([]);
   const cellOpacities = useRef(new Map());
+  const sceneActive = useSceneActive();
+  const sceneActiveRef = useRef(sceneActive);
+  const loopControls = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -396,7 +403,7 @@ const ShapeGrid = ({
     let isPageVisible = !document.hidden;
 
     const tryStart = () => {
-      if (isVisible && isPageVisible && !requestRef.current) {
+      if (isVisible && isPageVisible && sceneActiveRef.current && !requestRef.current) {
         requestRef.current = requestAnimationFrame(updateAnimation);
       }
     };
@@ -421,6 +428,7 @@ const ShapeGrid = ({
       isPageVisible ? tryStart() : tryStop();
     };
     document.addEventListener("visibilitychange", onVisibility);
+    loopControls.current = { tryStart, tryStop };
 
     tryStart();
 
@@ -442,6 +450,13 @@ const ShapeGrid = ({
     hoverTrailAmount,
     animated,
   ]);
+
+  // Pause and resume with the home-deck scene this grid sits in.
+  useEffect(() => {
+    sceneActiveRef.current = sceneActive;
+    const c = loopControls.current;
+    if (c) (sceneActive ? c.tryStart() : c.tryStop());
+  }, [sceneActive]);
 
   return <canvas ref={canvasRef} className={`shapegrid-canvas ${className}`}></canvas>;
 };

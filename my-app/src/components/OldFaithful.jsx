@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useSceneActive } from "./SceneContext";
 
 const CW = 460;
 const CH = 340;
@@ -310,6 +311,8 @@ export default function OldFaithful() {
     moving: false,
   });
   const rafRef = useRef(null);
+  // Frame-stepped physics, so stopping the loop simply freezes the game.
+  const sceneActive = useSceneActive();
   const [ui, setUi] = useState({
     phase: "idle",
     score: 0,
@@ -470,9 +473,10 @@ export default function OldFaithful() {
   }, []);
 
   useEffect(() => {
+    if (!sceneActive) return undefined; // home scene hidden: don't run the loop
     rafRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [loop]);
+  }, [loop, sceneActive]);
 
   useEffect(() => {
     const down = e => {

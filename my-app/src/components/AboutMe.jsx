@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import pfp from "../imgs/pfp.png";
+import pfp from "../imgs/pfp.webp"; // 720px copy of pfp.png: shown at most 320px wide
 import FadeIn from "./FadeIn";
 import SectionHeader from "./SectionHeader";
 
@@ -57,6 +57,9 @@ const AboutMe = () => {
               <img
                 src={pfp}
                 alt="Portrait of Justin Huang"
+                width={720}
+                height={717}
+                decoding="async"
                 style={{
                   width: "100%",
                   maxWidth: 320,
