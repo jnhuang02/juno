@@ -796,6 +796,77 @@ html.snap-on body::-webkit-scrollbar {
     visibility 0s;
 }
 
+/* ── Scene transitions: three camera moves, one picked at random per change ──
+   App.jsx sets data-t on .deck__view together with the scene classes. All keep
+   the directional zoom; none use blur.
+
+   depth (base for all three): the outgoing scene flies past the camera and
+   clears quickly, the incoming one follows a beat later from further away, so
+   two pages never sit on top of each other half-faded.
+
+   Scenes waiting below always rest behind the aperture window, so whichever
+   move comes next can use it. In depth and sweep the window is applied only
+   once a scene is fully hidden (delayed 0.95s) and removed instantly when it
+   becomes active, so it never shows. */
+.deck__view[data-t] .stage {
+  clip-path: inset(0 round 0);
+  transition: opacity 0.34s ease, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0s linear 0.95s, visibility 0s linear 0.95s;
+}
+.deck__view[data-t] .stage.is-below { transform: scale(0.84); clip-path: inset(14% 18% round 6px); }
+.deck__view[data-t] .stage.is-above { transform: scale(1.18); }
+.deck__view[data-t] .stage.is-active {
+  transition: opacity 0.6s ease 0.09s, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0s, visibility 0s;
+}
+
+/* aperture: the scene ahead sits behind a small window that opens as the
+   camera moves through it, and closes again on the way back. The window does
+   the reveal, so the incoming scene is shown at once. */
+.deck__view[data-t="aperture"] .stage {
+  transition: opacity 0.34s ease, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s linear 0.95s;
+}
+.deck__view[data-t="aperture"] .stage.is-active {
+  clip-path: inset(0 round 0);
+  transition: opacity 0.18s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s;
+}
+
+/* sweep: the depth move plus a red hairline (the route curtain's edge) that
+   crosses the screen in the direction of travel. */
+.deck__sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--nav-accent);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+}
+.deck__sweep--down { animation: deck-sweep-up 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+.deck__sweep--up { animation: deck-sweep-down 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes deck-sweep-up {
+  0% { top: 100%; opacity: 0; transform: scaleX(0.3); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: scaleX(1); }
+  100% { top: 0%; opacity: 0; transform: scaleX(1); }
+}
+@keyframes deck-sweep-down {
+  0% { top: 0%; opacity: 0; transform: scaleX(0.3); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: scaleX(1); }
+  100% { top: 100%; opacity: 0; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The variant rules are more specific than this block, hence !important:
+     scenes swap instantly and are never clipped. */
+  .deck__view[data-t] .stage { transition: none !important; clip-path: none !important; }
+  .deck__sweep { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Scenes still swap, they just swap instantly. Note the inactive scenes
      keep their hidden state: forcing opacity here would stack all of them. */

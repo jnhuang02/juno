@@ -31,8 +31,31 @@ const SceneContent = memo(function SceneContent({ active, children }) {
   return <SceneActiveContext.Provider value={active}>{children}</SceneActiveContext.Provider>;
 });
 
+/* Each scene change picks one of three camera moves at random (never the same
+   one twice in a row). All of them keep the directional zoom; see index.css. */
+const TRANSITIONS = ["depth", "aperture", "sweep"];
+const pickTransition = (previous) => {
+  const options = TRANSITIONS.filter((t) => t !== previous);
+  return options[Math.floor(Math.random() * options.length)];
+};
+
 function Portfolio() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  // Index, the transition used to reach it, the direction of travel, and a
+  // counter that restarts the sweep line, all updated together.
+  const [scene, setScene] = useState({ index: 0, transition: "depth", direction: "down", seq: 0 });
+  const activeIndex = scene.index;
+  const setActiveIndex = useCallback((index) => {
+    setScene((s) =>
+      s.index === index
+        ? s
+        : {
+            index,
+            transition: pickTransition(s.transition),
+            direction: index > s.index ? "down" : "up",
+            seq: s.seq + 1,
+          }
+    );
+  }, []);
   // Set while a section jump is in flight, so the slots scrolling past on the
   // way do not each activate their scene.
   const jumping = useRef(false);
@@ -62,7 +85,7 @@ function Portfolio() {
     setTimeout(() => {
       jumping.current = false;
     }, 250);
-  }, []);
+  }, [setActiveIndex]);
 
   useEffect(() => {
     const target = sessionStorage.getItem("scrollTarget");
@@ -99,7 +122,7 @@ function Portfolio() {
 
     slots.forEach((slot) => io.observe(slot));
     return () => io.disconnect();
-  }, []);
+  }, [setActiveIndex]);
 
   return (
     <div
@@ -118,7 +141,10 @@ function Portfolio() {
 
       {/* The scenes. Stacked and fixed, so a change swaps content in place
           rather than moving the page. */}
-      <div className="deck__view">
+      <div className="deck__view" data-t={scene.transition}>
+        {scene.transition === "sweep" && scene.seq > 0 && (
+          <span key={scene.seq} className={`deck__sweep deck__sweep--${scene.direction}`} aria-hidden="true" />
+        )}
         {SECTIONS.map(({ id }, i) => {
           // Where a scene rests depends on which side of the current one it
           // sits, which is what makes the zoom directional: coming down from
