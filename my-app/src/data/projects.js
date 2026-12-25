@@ -145,6 +145,10 @@ const projects = [
         text: "The app loads in under a second, gracefully handles incomplete records, and is deployed on GitHub Pages. It became a template I reused for later data-driven frontends.",
       },
       {
+        type: "p",
+        text: "Note: to stay within budget, the database is static. The superhero data is stored as a file in the GitHub repo and the live demo loads it directly, with no backend server.",
+      },
+      {
         type: "link",
         href: "https://jnhuang02.github.io/superhero-hub/",
         text: "View the live demo",
