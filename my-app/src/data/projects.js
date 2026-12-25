@@ -1,4 +1,5 @@
 import pitchBanner from "../imgs/pitch_banner.png";
+import huffmanCompression from "../imgs/huffman_compression.webp";
 import pitchMovement from "../imgs/pitch_movement.png";
 
 // Project case studies. Mirrors the shape of articles.js so the detail page
@@ -386,8 +387,7 @@ const projects = [
     slug: "huffman-visualization",
     title: "Huffman Visualization",
     tagline: "An interactive, web-based visualization of how Huffman encoding builds its compression tree.",
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Huffman_tree_2.svg/1200px-Huffman_tree_2.svg.png",
+    image: huffmanCompression,
     link: "https://saathvikpd.github.io/HuffmanViz/",
     tags: ["Algorithms", "JavaScript"],
     role: "Collaborator",
