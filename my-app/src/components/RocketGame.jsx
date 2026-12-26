@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import shedeurImg from "../assets/shedeur.jpeg";
+// Animated WebP of the Giphy "perfect timing" GIF (same animation, 1.7 MB vs 7 MB)
+import shedeurGif from "../assets/shedeur_perfect_timing.webp";
 import { useTheme } from "../ThemeContext";
 
 const KEYFRAMES = `
@@ -52,7 +53,7 @@ const SPOTS = Array.from({ length: 72 }, (_, i) => {
   };
 });
 
-const TOTAL = 50;
+const TOTAL = 25;
 const TIME  = 45;
 
 const STAGES = [
@@ -336,19 +337,25 @@ export default function RocketGame() {
             style={
               phase === "won"
                 ? {
-                    backgroundImage: `url(${shedeurImg})`,
+                    backgroundImage: `url(${shedeurGif})`,
                     backgroundSize: "cover",
-                    backgroundPosition: "center top",
+                    backgroundPosition: "center 25%",
+                    // keep the GIF visible: results sit at the bottom
+                    justifyContent: "flex-end",
+                    paddingBottom: 14,
                   }
                 : { background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }
             }
           >
             {phase === "won" ? (
-              <div className="flex flex-col items-center" style={{ background: "rgba(0,0,0,0.55)", borderRadius: 20, padding: "24px 36px" }}>
-                <div className="text-5xl mb-2">👑💎👑</div>
-                <h2 className="text-2xl font-black text-white mb-1">AP FULLY BUSTED!</h2>
-                <p className="text-yellow-300 font-bold text-sm mb-1">Perfect timing</p>
-                <p className="text-white/60 text-xs mb-5">{TOTAL} / {TOTAL} diamonds set</p>
+              // Only the tagline and the button, so nothing covers the GIF
+              <div className="flex flex-col items-center gap-2">
+                <p
+                  className="text-yellow-300 font-black text-lg"
+                  style={{ textShadow: "0 1px 6px rgba(0,0,0,0.9)" }}
+                >
+                  Perfect timing
+                </p>
                 <button
                   onClick={startGame}
                   className="px-8 py-2.5 rounded-full font-bold text-base"
